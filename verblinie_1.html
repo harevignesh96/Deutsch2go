@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verblinie — German Verb Trainer · Ziel B2–C1</title>
+<style>
+  :root{
+    --ink:#15171c; --ink2:#1e2128; --ink3:#272b34; --line:#3a3f4b;
+    --paper:#f7f6f2; --muted:#9aa1ae;
+    --yellow:#f5c400;
+    --green:#5fae46; --orange:#f3791d; --red:#da421e;
+    --blue:#3f7cc4; --purple:#8c6dab; --teal:#2fa3a0;
+    --ok:#5fae46; --bad:#da421e; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--ink);color:var(--paper);
+    font-family:"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.45}
+  header{background:#000;border-bottom:4px solid var(--yellow);padding:14px 18px;
+    display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:20}
+  .ubahn-badge{width:44px;height:44px;border-radius:8px;background:var(--yellow);color:#000;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;flex:0 0 auto}
+  .brand h1{font-size:20px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+  .brand p{font-size:12px;color:var(--muted);letter-spacing:.5px}
+  .target-chip{margin-left:auto;background:var(--ink3);border:1px solid var(--yellow);color:var(--yellow);
+    font-size:11px;font-weight:900;letter-spacing:1px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+  nav{display:flex;gap:6px;background:var(--ink2);padding:8px 14px;position:sticky;top:76px;z-index:19;
+    border-bottom:1px solid var(--line);overflow-x:auto}
+  nav button{background:transparent;border:1px solid var(--line);color:var(--muted);
+    padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+  nav button.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
+  main{max-width:880px;margin:0 auto;padding:22px 16px 80px}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin:26px 0 12px;font-weight:800}
+  h2:first-child{margin-top:0}
+  /* line map */
+  .linemap{background:var(--ink2);border:1px solid var(--line);border-radius:var(--radius);padding:26px 18px 18px}
+  .track{display:flex;align-items:flex-start;justify-content:space-between;position:relative;margin:10px 4px 0}
+  .track::before{content:"";position:absolute;left:24px;right:24px;top:21px;height:8px;
+    background:var(--yellow);border-radius:4px;z-index:0}
+  .station{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:64px;text-align:center}
+  .dot{width:50px;height:50px;border-radius:50%;background:var(--ink);border:6px solid var(--yellow);
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:var(--paper)}
+  .station.depot .dot{border-style:dashed;border-color:var(--muted);color:var(--muted)}
+  .station.final .dot{background:var(--yellow);color:#000}
+  .st-name{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .st-int{font-size:10px;color:var(--muted)}
+  .due-pill{display:inline-flex;align-items:center;gap:8px;background:var(--ink3);border:1px solid var(--line);
+    border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted)}
+  .due-pill b{color:var(--yellow);font-size:16px}
+  .dash-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .btn{background:var(--yellow);color:#000;border:none;border-radius:10px;
+    padding:13px 22px;font-size:15px;font-weight:900;cursor:pointer;letter-spacing:.5px}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.ghost{background:transparent;color:var(--paper);border:1px solid var(--line);font-weight:700}
+  .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stat{background:var(--ink2);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+  .stat b{display:block;font-size:26px;font-weight:900;color:var(--yellow)}
+  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .howto{background:var(--ink2);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;font-size:14px;color:var(--muted)}
+  .howto b{color:var(--paper)}
+  .howto ol{margin:8px 0 0 18px;display:grid;gap:6px}
+  /* 7-day plan strip */
+  .plan{background:var(--ink2);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .plan-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .plan-head b{font-size:15px}
+  .plan-head span{font-size:12px;color:var(--muted)}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .day{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;position:relative}
+  .day .d-num{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:900}
+  .day .d-count{font-size:17px;font-weight:900;margin:2px 0}
+  .day .d-state{font-size:10px;color:var(--muted)}
+  .day.today{border-color:var(--yellow)}
+  .day.today .d-num{color:var(--yellow)}
+  .day.locked{opacity:.45}
+  .day.done .d-state{color:var(--ok)}
+  .lvlbars{display:grid;gap:8px;margin-top:4px}
+  .lvlbar{display:grid;grid-template-columns:36px 1fr 84px;gap:10px;align-items:center;font-size:12px}
+  .lvlbar .tag{font-weight:900;color:var(--muted)}
+  .lvlbar .bar{height:8px;background:var(--ink);border-radius:4px;overflow:hidden}
+  .lvlbar .bar i{display:block;height:100%;background:var(--yellow)}
+  .lvlbar .num{color:var(--muted);text-align:right}
+  /* practice */
+  .card{background:var(--ink2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 20px;max-width:560px;margin:0 auto}
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .badge{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:999px;color:#000}
+  .lvl-badge{font-size:10px;font-weight:900;border:1px solid var(--muted);color:var(--muted);padding:3px 7px;border-radius:4px}
+  .tense-badge{background:var(--paper);color:#000;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:4px}
+  .box-tag{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+  .prompt-verb{font-size:38px;font-weight:900;letter-spacing:-1px;text-align:center}
+  .prompt-en{text-align:center;color:var(--muted);font-size:14px;margin-top:2px}
+  .prompt-person{text-align:center;margin:18px 0 6px;font-size:22px;font-weight:700}
+  .prompt-person em{color:var(--yellow);font-style:normal;font-weight:900}
+  .answer-row{display:flex;gap:8px;margin-top:14px}
+  input[type=text]{flex:1;background:var(--ink);border:2px solid var(--line);border-radius:10px;
+    color:var(--paper);font-size:18px;padding:12px 14px;font-family:inherit;outline:none;min-width:0}
+  input[type=text]:focus{border-color:var(--yellow)}
+  input.right{border-color:var(--ok)} input.wrong{border-color:var(--bad)}
+  .umlauts{display:flex;gap:6px;margin-top:10px;justify-content:center}
+  .umlauts button{background:var(--ink3);border:1px solid var(--line);color:var(--paper);
+    width:42px;height:38px;border-radius:8px;font-size:17px;cursor:pointer}
+  .feedback{margin-top:16px;text-align:center;font-size:16px;font-weight:700;min-height:24px}
+  .feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+  .reveal{margin-top:16px}
+  .move-note{text-align:center;font-size:12px;color:var(--muted);margin-top:10px;letter-spacing:.5px}
+  .progressbar{height:6px;background:var(--ink3);border-radius:3px;overflow:hidden;margin-bottom:18px}
+  .progressbar i{display:block;height:100%;background:var(--yellow);transition:width .3s}
+  .session-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td{padding:7px 8px;border-bottom:1px solid var(--line)}
+  td.pn{color:var(--muted);width:34%}
+  td.form{font-weight:700}
+  .end{color:var(--yellow);font-weight:900}
+  .stemch{color:var(--orange);font-weight:900}
+  .pattern-strip{margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;
+    background:var(--ink);border:1px dashed var(--line);border-radius:10px;padding:10px}
+  .pattern-strip span{font-size:18px;font-weight:900;color:var(--orange)}
+  .pattern-strip small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+  .vnote{margin-top:10px;text-align:center;font-size:13px;color:var(--muted)}
+  .vnote.fam{color:var(--ink-soft,#cdd3da);background:rgba(245,196,0,.07);border:1px dashed rgba(245,196,0,.35);border-radius:8px;padding:7px 10px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .chips button{border:none;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:900;
+    text-transform:uppercase;letter-spacing:.5px;cursor:pointer;color:#000;opacity:.45}
+  .chips button.on{opacity:1}
+  .chips.lvls button{background:var(--ink3);color:var(--paper);border:1px solid var(--line)}
+  .chips.lvls button.on{background:var(--yellow);color:#000;border-color:var(--yellow)}
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+  .vcard{background:var(--ink2);border:1px solid var(--line);border-radius:12px;
+    padding:12px;cursor:pointer;border-left:6px solid var(--muted);position:relative}
+  .vcard:hover{background:var(--ink3)}
+  .vcard b{display:block;font-size:16px}
+  .vcard span{font-size:12px;color:var(--muted)}
+  .vcard .mini{margin-top:6px;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:900}
+  .vcard.locked{opacity:.45}
+  .vcard .lock{position:absolute;top:8px;right:10px;font-size:12px}
+  .vcard .lvl-corner{position:absolute;top:8px;right:10px;font-size:10px;font-weight:900;color:var(--muted)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;
+    display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;overflow-y:auto}
+  .detail{background:var(--ink2);border:1px solid var(--line);border-radius:var(--radius);
+    max-width:520px;width:100%;padding:22px 20px}
+  .detail-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+  .detail h3{font-size:28px;font-weight:900;letter-spacing:-1px}
+  .closex{background:none;border:none;color:var(--muted);font-size:26px;cursor:pointer;line-height:1}
+  .tense-cols{display:grid;gap:18px;margin-top:14px}
+  .tense-cols h4{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--yellow);margin-bottom:6px;font-weight:900}
+  .legend{display:flex;gap:14px;justify-content:center;margin-top:14px;font-size:11px;color:var(--muted)}
+  .legend i{font-style:normal;font-weight:900}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:15px}
+  .done-card{text-align:center;padding:36px 20px}
+  .done-card .big{font-size:48px}
+  .done-card h3{font-size:22px;font-weight:900;margin:10px 0 6px}
+  .done-card p{color:var(--muted);font-size:14px}
+  @media (max-width:560px){
+    .prompt-verb{font-size:30px}
+    .dot{width:38px;height:38px;border-width:5px;font-size:13px}
+    .track::before{top:15px;height:6px}
+    .st-int{display:none}
+    .target-chip{display:none}
+    .days{grid-template-columns:repeat(7,1fr)}
+    .day .d-state{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<header>
+  <div class="ubahn-badge">V</div>
+  <div class="brand">
+    <h1>Verblinie</h1>
+    <p>Konjugationstrainer · Leitner-System · Berlin edition</p>
+  </div>
+  <div class="target-chip">🎯 Ziel: B2–C1</div>
+</header>
+
+<nav>
+  <button id="tab-line" class="active" onclick="showTab('line')">Linie</button>
+  <button id="tab-practice" onclick="showTab('practice')">Üben</button>
+  <button id="tab-browse" onclick="showTab('browse')">Verben</button>
+</nav>
+
+<main>
+  <section id="view-line"></section>
+  <section id="view-practice" style="display:none"></section>
+  <section id="view-browse" style="display:none"></section>
+</main>
+
+<div id="overlay-root"></div>
+
+<script>
+/* ============================================================
+   German conjugation expander
+   Spec fields:
+   inf, en, lvl(A1..C1), type(aux|modal|strong|mixed|regular|separable),
+   aux("haben"|"sein"), pp(partizip),
+   ps  = Präteritum ich-form (omit => weak/regular)
+   ds  = Präsens du/er changed stem (strong verbs)
+   m   = modal-style präsens (ich = er = ds, no ending)
+   sep = separable prefix (inf includes it, e.g. "aufstehen", sep:"auf")
+   po  = full präsens override [6]
+   refl= reflexive (sich)
+   p3  = quiz only 3rd person (es gelingt, es passiert)
+   note= mnemonic / usage note
+============================================================ */
+const PERSONS = ["ich","du","er/sie/es","wir","ihr","sie/Sie"];
+const REFL = ["mich","dich","sich","uns","euch","sich"];
+const AUX_PRES = { haben:["habe","hast","hat","haben","habt","haben"],
+                   sein:["bin","bist","ist","sind","seid","sind"] };
+
+function needsE(stem){ return /[td]$/.test(stem) || /[^lrmnhaeiouäöü][mn]$/.test(stem) || /chn$/.test(stem); }
+function sEnd(s){ return /[sßxz]$/.test(s); }
+
+function presForms(root, ds, m, po){
+  if(po) return po.slice();
+  const stem = root.endsWith("en") ? root.slice(0,-2) : root.slice(0,-1);
+  const E = needsE(stem);
+  const base = [
+    stem+"e",
+    stem + (E?"est": sEnd(stem)?"t":"st"),
+    stem + (E?"et":"t"),
+    root,
+    stem + (E?"et":"t"),
+    root
+  ];
+  if(ds){
+    base[1] = ds + (sEnd(ds) ? "t" : "st");          // du
+    base[2] = /t$/.test(ds) ? ds : ds+"t";           // er
+    if(m){ base[0] = ds; base[2] = ds; }             // modal-style: ich = er = ds
+  }
+  return base;
+}
+function praetForms(root, ps){
+  if(!ps){ // weak
+    const stem = root.endsWith("en") ? root.slice(0,-2) : root.slice(0,-1);
+    const t = stem + (needsE(stem)?"ete":"te");
+    return [t, t+"st", t, t+"n", t+"t", t+"n"];
+  }
+  if(ps.endsWith("e")){ // mixed/weak given (hatte, dachte, wurde)
+    return [ps, ps+"st", ps, ps+"n", ps+"t", ps+"n"];
+  }
+  // strong
+  const du = ps + ((/[sßzd t]$/.test(ps)||/[td]$/.test(ps)||/[sß]$/.test(ps)) ? "est" : "st");
+  const du2 = ps + ((/[td]$/.test(ps)||/[sßz]$/.test(ps)) ? "est" : "st");
+  const ihr = ps + (/[td]$/.test(ps) ? "et" : "t");
+  return [ps, du2, ps, ps+"en", ihr, ps+"en"];
+}
+function attach(forms, sep, refl){
+  return forms.map((f,p)=>{
+    let out = f;
+    if(refl) out += " " + REFL[p];
+    if(sep) out += " " + sep;
+    return out;
+  });
+}
+function autoNote(s){
+  if(s.note) return s.note;
+  if(s.type==="regular"){
+    return s.pp.startsWith("ge")
+      ? "Regelmäßig: Stamm + -te im Präteritum, ge-…-t im Partizip ("+s.pp+"). Keine Überraschungen."
+      : "Regelmäßig, aber untrennbares Präfix: KEIN ge- im Partizip → "+s.pp+".";
+  }
+  return null;
+}
+function expand(s){
+  const root = s.sep ? s.inf.slice(s.sep.length) : s.inf;
+  const pres = attach(presForms(root, s.ds, s.m, s.po), s.sep, s.refl);
+  const praet = attach(praetForms(root, s.ps), s.sep, s.refl);
+  return {
+    inf:s.inf, en:s.en, lvl:s.lvl, type:s.type, aux:s.aux||"haben",
+    pres, praet, part:s.pp, note:autoNote(s),
+    sep:s.sep||null, refl:!!s.refl, p3:!!s.p3,
+    disp:(s.refl?"sich ":"")+s.inf,
+    stamm: s.type!=="regular" && s.type!=="aux" ? [s.inf, (s.ps||praet[0].split(" ")[0]), s.pp] : null
+  };
+}
+
+/* ===================== VERB SPECS ===================== */
+const SPECS = [
+/* ---------- Level A1 (originals + a few) ---------- */
+{inf:"sein",en:"to be",lvl:"A1",type:"aux",aux:"sein",pp:"gewesen",ps:"war",
+ po:["bin","bist","ist","sind","seid","sind"],
+ note:"Completely irregular — just memorize it. The most used verb in German."},
+{inf:"haben",en:"to have",lvl:"A1",type:"aux",pp:"gehabt",ps:"hatte",ds:"ha",
+ note:"du/er drop the b: hast, hat."},
+{inf:"werden",en:"to become",lvl:"A1",type:"aux",aux:"sein",pp:"geworden",ps:"wurde",
+ po:["werde","wirst","wird","werden","werdet","werden"],
+ note:"Also builds the future tense and passive voice."},
+{inf:"können",en:"can / to be able to",lvl:"A1",type:"modal",pp:"gekonnt",ps:"konnte",ds:"kann",m:1,
+ note:"Modals: ich = er form, no ending. Umlaut disappears in Präteritum."},
+{inf:"müssen",en:"must / to have to",lvl:"A1",type:"modal",pp:"gemusst",ps:"musste",ds:"muss",m:1,
+ note:"ich muss = er muss. Präteritum loses the umlaut."},
+{inf:"wollen",en:"to want",lvl:"A1",type:"modal",pp:"gewollt",ps:"wollte",ds:"will",m:1,
+ note:"o → i in singular: will, willst, will."},
+{inf:"sollen",en:"should / supposed to",lvl:"A1",type:"modal",pp:"gesollt",ps:"sollte",ds:"soll",m:1,
+ note:"The only modal with no vowel change at all."},
+{inf:"dürfen",en:"may / to be allowed to",lvl:"A1",type:"modal",pp:"gedurft",ps:"durfte",ds:"darf",m:1,
+ note:"ü → a in singular: darf."},
+{inf:"mögen",en:"to like",lvl:"A1",type:"modal",pp:"gemocht",ps:"mochte",ds:"mag",m:1,
+ note:"ö → a in singular. Präteritum: mochte (g→ch)."},
+{inf:"wissen",en:"to know (a fact)",lvl:"A1",type:"mixed",pp:"gewusst",ps:"wusste",ds:"weiß",m:1,
+ note:"Behaves like a modal in Präsens: ich weiß = er weiß."},
+{inf:"gehen",en:"to go",lvl:"A1",type:"strong",aux:"sein",pp:"gegangen",ps:"ging",
+ note:"Movement verb → Perfekt with sein."},
+{inf:"kommen",en:"to come",lvl:"A1",type:"strong",aux:"sein",pp:"gekommen",ps:"kam",
+ note:"Movement verb → sein."},
+{inf:"geben",en:"to give",lvl:"A1",type:"strong",pp:"gegeben",ps:"gab",ds:"gib",
+ note:"e → i in du/er: gibst, gibt. 'Es gibt' = there is."},
+{inf:"nehmen",en:"to take",lvl:"A1",type:"strong",pp:"genommen",ps:"nahm",ds:"nimm",
+ note:"e → i with doubled m: nimmst, nimmt."},
+{inf:"sehen",en:"to see",lvl:"A1",type:"strong",pp:"gesehen",ps:"sah",ds:"sieh",
+ note:"e → ie in du/er: siehst, sieht."},
+{inf:"sprechen",en:"to speak",lvl:"A1",type:"strong",pp:"gesprochen",ps:"sprach",ds:"sprich",
+ note:"e → i in du/er: sprichst, spricht."},
+{inf:"essen",en:"to eat",lvl:"A1",type:"strong",pp:"gegessen",ps:"aß",ds:"iss",
+ note:"e → i: isst. Partizip adds extra ge-: ge-g-essen."},
+{inf:"lesen",en:"to read",lvl:"A1",type:"strong",pp:"gelesen",ps:"las",ds:"lies",
+ note:"e → ie: liest (du and er look identical)."},
+{inf:"trinken",en:"to drink",lvl:"A1",type:"strong",pp:"getrunken",ps:"trank",
+ note:"Same i–a–u family as finden and singen."},
+{inf:"finden",en:"to find",lvl:"A1",type:"strong",pp:"gefunden",ps:"fand",
+ note:"Stem ends in -d → extra e: findest, findet."},
+{inf:"schreiben",en:"to write",lvl:"A1",type:"strong",pp:"geschrieben",ps:"schrieb",
+ note:"ei → ie family (like bleiben, steigen)."},
+{inf:"fahren",en:"to drive / go (vehicle)",lvl:"A1",type:"strong",aux:"sein",pp:"gefahren",ps:"fuhr",ds:"fähr",
+ note:"a → ä in du/er: fährst, fährt. Movement → sein."},
+{inf:"schlafen",en:"to sleep",lvl:"A1",type:"strong",pp:"geschlafen",ps:"schlief",ds:"schläf",
+ note:"a → ä: schläfst, schläft."},
+{inf:"laufen",en:"to run / walk",lvl:"A1",type:"strong",aux:"sein",pp:"gelaufen",ps:"lief",ds:"läuf",
+ note:"au → äu: läufst. Movement → sein."},
+{inf:"machen",en:"to do / make",lvl:"A1",type:"regular",pp:"gemacht",
+ note:"The model regular verb — all weak verbs follow this."},
+{inf:"sagen",en:"to say",lvl:"A1",type:"regular",pp:"gesagt"},
+{inf:"arbeiten",en:"to work",lvl:"A1",type:"regular",pp:"gearbeitet",
+ note:"Stem ends in -t → extra e everywhere: arbeitest, arbeitete."},
+{inf:"spielen",en:"to play",lvl:"A1",type:"regular",pp:"gespielt"},
+{inf:"kaufen",en:"to buy",lvl:"A1",type:"regular",pp:"gekauft"},
+{inf:"wohnen",en:"to live (reside)",lvl:"A1",type:"regular",pp:"gewohnt",note:"Ich wohne in Berlin."},
+{inf:"lernen",en:"to learn",lvl:"A1",type:"regular",pp:"gelernt"},
+{inf:"heißen",en:"to be called",lvl:"A1",type:"strong",pp:"geheißen",ps:"hieß",
+ note:"du heißt — stems in s/ß/z just add -t for du."},
+{inf:"fragen",en:"to ask",lvl:"A1",type:"regular",pp:"gefragt"},
+{inf:"hören",en:"to hear",lvl:"A1",type:"regular",pp:"gehört"},
+{inf:"brauchen",en:"to need",lvl:"A1",type:"regular",pp:"gebraucht"},
+{inf:"aufstehen",en:"to get up",lvl:"A1",type:"separable",sep:"auf",aux:"sein",pp:"aufgestanden",ps:"stand",
+ note:"Prefix goes to the end: Ich stehe um 7 auf. Partizip: auf+ge+standen."},
+/* ---------- Level A2 ---------- */
+{inf:"helfen",en:"to help",lvl:"A2",type:"strong",pp:"geholfen",ps:"half",ds:"hilf",
+ note:"e → i: hilfst, hilft. Takes dative: ich helfe dir."},
+{inf:"denken",en:"to think",lvl:"A2",type:"mixed",pp:"gedacht",ps:"dachte",
+ note:"Mixed verb: weak -te endings but stem changes to dach-."},
+{inf:"bringen",en:"to bring",lvl:"A2",type:"mixed",pp:"gebracht",ps:"brachte",
+ note:"Mixed: -te endings + stem change to brach-."},
+{inf:"kennen",en:"to know (person/place)",lvl:"A2",type:"mixed",pp:"gekannt",ps:"kannte",
+ note:"kennen = be familiar with; wissen = know a fact."},
+{inf:"anfangen",en:"to begin",lvl:"A2",type:"separable",sep:"an",pp:"angefangen",ps:"fing",ds:"fäng",
+ note:"a → ä: fängst an. Der Film fängt um 8 an."},
+{inf:"anrufen",en:"to call (phone)",lvl:"A2",type:"separable",sep:"an",pp:"angerufen",ps:"rief",
+ note:"Ich rufe dich morgen an. Takes accusative, not dative!"},
+{inf:"einkaufen",en:"to shop (groceries)",lvl:"A2",type:"separable",sep:"ein",pp:"eingekauft",
+ note:"Regular verb + separable prefix: Ich kaufe im Supermarkt ein."},
+{inf:"bleiben",en:"to stay",lvl:"A2",type:"strong",aux:"sein",pp:"geblieben",ps:"blieb",
+ note:"No movement, but still sein! (bleiben, sein, werden = state verbs)."},
+{inf:"stehen",en:"to stand",lvl:"A2",type:"strong",pp:"gestanden",ps:"stand",note:"stehen – stand – gestanden. Gleicher Wechsel in verstehen und entstehen."},
+{inf:"sitzen",en:"to sit",lvl:"A2",type:"strong",pp:"gesessen",ps:"saß",
+ note:"du sitzt. Prät: saß — like essen/aß."},
+{inf:"liegen",en:"to lie / be located",lvl:"A2",type:"strong",pp:"gelegen",ps:"lag",
+ note:"Berlin liegt an der Spree."},
+{inf:"tragen",en:"to carry / wear",lvl:"A2",type:"strong",pp:"getragen",ps:"trug",ds:"träg",
+ note:"a → ä: trägst, trägt."},
+{inf:"treffen",en:"to meet",lvl:"A2",type:"strong",pp:"getroffen",ps:"traf",ds:"triff",
+ note:"e → i: triffst. Wir treffen uns um 8."},
+{inf:"vergessen",en:"to forget",lvl:"A2",type:"strong",pp:"vergessen",ps:"vergaß",ds:"vergiss",
+ note:"ver- prefix → no ge- in Partizip: vergessen."},
+{inf:"verlieren",en:"to lose",lvl:"A2",type:"strong",pp:"verloren",ps:"verlor",
+ note:"ie → o → o. No ge- (ver- prefix)."},
+{inf:"verstehen",en:"to understand",lvl:"A2",type:"strong",pp:"verstanden",ps:"verstand",
+ note:"Conjugates exactly like stehen, no ge-."},
+{inf:"bekommen",en:"to receive / get",lvl:"A2",type:"strong",pp:"bekommen",ps:"bekam",
+ note:"False friend: bekommen ≠ to become (that's werden)!"},
+{inf:"beginnen",en:"to begin",lvl:"A2",type:"strong",pp:"begonnen",ps:"begann",
+ note:"i – a – o: beginnen, begann, begonnen."},
+{inf:"antworten",en:"to answer",lvl:"A2",type:"regular",pp:"geantwortet",
+ note:"t-stem → du antwortest, er antwortete. Takes dative."},
+{inf:"suchen",en:"to search",lvl:"A2",type:"regular",pp:"gesucht"},
+{inf:"zeigen",en:"to show",lvl:"A2",type:"regular",pp:"gezeigt"},
+{inf:"warten",en:"to wait",lvl:"A2",type:"regular",pp:"gewartet",note:"warten auf + Akkusativ."},
+{inf:"glauben",en:"to believe",lvl:"A2",type:"regular",pp:"geglaubt",note:"Ich glaube dir (Dat)."},
+{inf:"wünschen",en:"to wish",lvl:"A2",type:"regular",pp:"gewünscht"},
+{inf:"bezahlen",en:"to pay",lvl:"A2",type:"regular",pp:"bezahlt",note:"be- prefix → no ge-."},
+{inf:"besuchen",en:"to visit",lvl:"A2",type:"regular",pp:"besucht"},
+{inf:"erklären",en:"to explain",lvl:"A2",type:"regular",pp:"erklärt",note:"er- prefix → no ge-."},
+{inf:"erzählen",en:"to tell (a story)",lvl:"A2",type:"regular",pp:"erzählt"},
+{inf:"gehören",en:"to belong to",lvl:"A2",type:"regular",pp:"gehört",
+ note:"Takes dative: Das gehört mir."},
+{inf:"gefallen",en:"to please / be liked",lvl:"A2",type:"strong",pp:"gefallen",ps:"gefiel",ds:"gefäll",
+ note:"Dative! Berlin gefällt mir = I like Berlin."},
+{inf:"öffnen",en:"to open",lvl:"A2",type:"regular",pp:"geöffnet",
+ note:"fn-stem → extra e: du öffnest, er öffnete."},
+{inf:"schließen",en:"to close",lvl:"A2",type:"strong",pp:"geschlossen",ps:"schloss",
+ note:"ie – o – o. du schließt."},
+{inf:"schicken",en:"to send",lvl:"A2",type:"regular",pp:"geschickt"},
+{inf:"reisen",en:"to travel",lvl:"A2",type:"regular",aux:"sein",pp:"gereist",
+ note:"du reist (s-stem). Movement → sein."},
+{inf:"kochen",en:"to cook",lvl:"A2",type:"regular",pp:"gekocht"},
+{inf:"tanzen",en:"to dance",lvl:"A2",type:"regular",pp:"getanzt",note:"du tanzt (z-stem)."},
+{inf:"fliegen",en:"to fly",lvl:"A2",type:"strong",aux:"sein",pp:"geflogen",ps:"flog",
+ note:"ie – o – o. Movement → sein."},
+{inf:"schwimmen",en:"to swim",lvl:"A2",type:"strong",aux:"sein",pp:"geschwommen",ps:"schwamm",
+ note:"i – a – o."},
+{inf:"singen",en:"to sing",lvl:"A2",type:"strong",pp:"gesungen",ps:"sang",
+ note:"i – a – u, like trinken."},
+{inf:"tun",en:"to do",lvl:"A2",type:"strong",pp:"getan",ps:"tat",
+ note:"Short infinitive: wir/sie tun. Prät: tat, du tatest."},
+{inf:"aufhören",en:"to stop / quit",lvl:"A2",type:"separable",sep:"auf",pp:"aufgehört",
+ note:"aufhören mit + Dat: Ich höre mit dem Rauchen auf."},
+{inf:"mitbringen",en:"to bring along",lvl:"A2",type:"separable",sep:"mit",pp:"mitgebracht",ps:"brachte",
+ note:"Mixed verb core: Ich bringe Wein mit."},
+{inf:"mitnehmen",en:"to take along",lvl:"A2",type:"separable",sep:"mit",pp:"mitgenommen",ps:"nahm",ds:"nimm",
+ note:"Zum Mitnehmen = to go (takeaway)."},
+/* ---------- Level B1 ---------- */
+{inf:"lassen",en:"to let / leave",lvl:"B1",type:"strong",pp:"gelassen",ps:"ließ",ds:"läss",
+ note:"a → ä: du lässt. Lass uns gehen = let's go."},
+{inf:"halten",en:"to hold / stop",lvl:"B1",type:"strong",pp:"gehalten",ps:"hielt",ds:"hält",
+ note:"du hältst, er hält (no extra t). halten für = consider as."},
+{inf:"fallen",en:"to fall",lvl:"B1",type:"strong",aux:"sein",pp:"gefallen",ps:"fiel",ds:"fäll",
+ note:"a → ä: fällst, fällt. Movement → sein."},
+{inf:"fehlen",en:"to be missing / lacking",lvl:"B1",type:"regular",pp:"gefehlt",
+ note:"Dative: Du fehlst mir = I miss you."},
+{inf:"folgen",en:"to follow",lvl:"B1",type:"regular",aux:"sein",pp:"gefolgt",
+ note:"Dative + sein: Ich bin dir gefolgt."},
+{inf:"führen",en:"to lead",lvl:"B1",type:"regular",pp:"geführt",note:"führen zu = lead to."},
+{inf:"gewinnen",en:"to win",lvl:"B1",type:"strong",pp:"gewonnen",ps:"gewann",
+ note:"i – a – o, like beginnen."},
+{inf:"rufen",en:"to call / shout",lvl:"B1",type:"strong",pp:"gerufen",ps:"rief",
+ note:"u – ie – u."},
+{inf:"scheinen",en:"to seem / shine",lvl:"B1",type:"strong",pp:"geschienen",ps:"schien",
+ note:"ei – ie – ie. Es scheint, dass… = it seems that…"},
+{inf:"schlagen",en:"to hit / beat",lvl:"B1",type:"strong",pp:"geschlagen",ps:"schlug",ds:"schläg",
+ note:"a – u – a. vorschlagen = to suggest."},
+{inf:"schneiden",en:"to cut",lvl:"B1",type:"strong",pp:"geschnitten",ps:"schnitt",
+ note:"ei – i – i (short)."},
+{inf:"springen",en:"to jump",lvl:"B1",type:"strong",aux:"sein",pp:"gesprungen",ps:"sprang",
+ note:"i – a – u + sein."},
+{inf:"steigen",en:"to climb / rise",lvl:"B1",type:"strong",aux:"sein",pp:"gestiegen",ps:"stieg",
+ note:"ei – ie – ie. Die Preise steigen."},
+{inf:"sterben",en:"to die",lvl:"B1",type:"strong",aux:"sein",pp:"gestorben",ps:"starb",ds:"stirb",
+ note:"e → i: stirbt. Change of state → sein."},
+{inf:"werfen",en:"to throw",lvl:"B1",type:"strong",pp:"geworfen",ps:"warf",ds:"wirf",
+ note:"e → i: wirfst. e – a – o family."},
+{inf:"ziehen",en:"to pull / move",lvl:"B1",type:"strong",pp:"gezogen",ps:"zog",
+ note:"ie – o – o with h→g: zog, gezogen. umziehen = to move house."},
+{inf:"wachsen",en:"to grow",lvl:"B1",type:"strong",aux:"sein",pp:"gewachsen",ps:"wuchs",ds:"wächs",
+ note:"a → ä: du wächst. a – u – a + sein."},
+{inf:"waschen",en:"to wash",lvl:"B1",type:"strong",pp:"gewaschen",ps:"wusch",ds:"wäsch",
+ note:"a → ä: du wäschst."},
+{inf:"lügen",en:"to lie (untruth)",lvl:"B1",type:"strong",pp:"gelogen",ps:"log",
+ note:"ü – o – o. Don't confuse with liegen (lag, gelegen)!"},
+{inf:"riechen",en:"to smell",lvl:"B1",type:"strong",pp:"gerochen",ps:"roch",
+ note:"ie – o – o. riechen nach = smell of."},
+{inf:"rennen",en:"to run (fast)",lvl:"B1",type:"mixed",aux:"sein",pp:"gerannt",ps:"rannte",
+ note:"Mixed like kennen: rannte, gerannt + sein."},
+{inf:"passieren",en:"to happen",lvl:"B1",type:"regular",aux:"sein",pp:"passiert",p3:1,
+ note:"-ieren → no ge-. Was ist passiert? Dative: Mir ist etwas passiert."},
+{inf:"versuchen",en:"to try",lvl:"B1",type:"regular",pp:"versucht",
+ note:"versuchen + zu + Infinitiv."},
+{inf:"verdienen",en:"to earn / deserve",lvl:"B1",type:"regular",pp:"verdient"},
+{inf:"verkaufen",en:"to sell",lvl:"B1",type:"regular",pp:"verkauft"},
+{inf:"vergleichen",en:"to compare",lvl:"B1",type:"strong",pp:"verglichen",ps:"verglich",
+ note:"ei – i – i. vergleichen mit + Dat."},
+{inf:"verlassen",en:"to leave (a place)",lvl:"B1",type:"strong",pp:"verlassen",ps:"verließ",ds:"verläss",
+ note:"sich verlassen auf = to rely on."},
+{inf:"vermeiden",en:"to avoid",lvl:"B1",type:"strong",pp:"vermieden",ps:"vermied",
+ note:"ei – ie – ie."},
+{inf:"versprechen",en:"to promise",lvl:"B1",type:"strong",pp:"versprochen",ps:"versprach",ds:"versprich",
+ note:"e → i. Ich verspreche dir (Dat) etwas (Akk)."},
+{inf:"erreichen",en:"to reach / achieve",lvl:"B1",type:"regular",pp:"erreicht",
+ note:"Ziele erreichen = achieve goals."},
+{inf:"erlauben",en:"to allow",lvl:"B1",type:"regular",pp:"erlaubt",note:"Dative person: Ich erlaube dir…"},
+{inf:"entscheiden",en:"to decide",lvl:"B1",type:"strong",pp:"entschieden",ps:"entschied",refl:0,
+ note:"Often reflexive: sich entscheiden für + Akk."},
+{inf:"entwickeln",en:"to develop",lvl:"B1",type:"regular",pp:"entwickelt",
+ note:"Key business verb: eine Strategie entwickeln."},
+{inf:"empfehlen",en:"to recommend",lvl:"B1",type:"strong",pp:"empfohlen",ps:"empfahl",ds:"empfiehl",
+ note:"e → ie: empfiehlt. e – a – o."},
+{inf:"erfahren",en:"to find out / experience",lvl:"B1",type:"strong",pp:"erfahren",ps:"erfuhr",ds:"erfähr",
+ note:"Conjugates like fahren, no ge-."},
+{inf:"wiederholen",en:"to repeat",lvl:"B1",type:"regular",pp:"wiederholt",
+ note:"Inseparable here! ich wiederhole (not: ich hole wieder)."},
+{inf:"wechseln",en:"to change / switch",lvl:"B1",type:"regular",pp:"gewechselt",
+ note:"Geld wechseln, das Thema wechseln."},
+{inf:"schaffen",en:"to manage / accomplish",lvl:"B1",type:"regular",pp:"geschafft",
+ note:"Weak = to manage: Ich habe es geschafft! (Strong schuf = to create.)"},
+{inf:"anbieten",en:"to offer",lvl:"B1",type:"separable",sep:"an",pp:"angeboten",ps:"bot",
+ note:"ie – o – o: bietet an, bot an, angeboten."},
+{inf:"aussehen",en:"to look / appear",lvl:"B1",type:"separable",sep:"aus",pp:"ausgesehen",ps:"sah",ds:"sieh",
+ note:"Du siehst gut aus!"},
+{inf:"ausgeben",en:"to spend (money)",lvl:"B1",type:"separable",sep:"aus",pp:"ausgegeben",ps:"gab",ds:"gib",
+ note:"Geld ausgeben für + Akk."},
+{inf:"einladen",en:"to invite",lvl:"B1",type:"separable",sep:"ein",pp:"eingeladen",ps:"lud",ds:"läd",
+ note:"a → ä: du lädst ein, er lädt ein."},
+{inf:"teilnehmen",en:"to participate",lvl:"B1",type:"separable",sep:"teil",pp:"teilgenommen",ps:"nahm",ds:"nimm",
+ note:"teilnehmen an + Dat: Ich nehme an der Konferenz teil."},
+{inf:"umziehen",en:"to move (house)",lvl:"B1",type:"separable",sep:"um",aux:"sein",pp:"umgezogen",ps:"zog",
+ note:"Ich bin nach Berlin umgezogen."},
+{inf:"vorbereiten",en:"to prepare",lvl:"B1",type:"separable",sep:"vor",pp:"vorbereitet",
+ note:"vor + bereiten: no ge- in Partizip (be- root): vorbereitet."},
+{inf:"vorschlagen",en:"to suggest",lvl:"B1",type:"separable",sep:"vor",pp:"vorgeschlagen",ps:"schlug",ds:"schläg",
+ note:"Ich schlage vor, dass…"},
+{inf:"zunehmen",en:"to increase / gain weight",lvl:"B1",type:"separable",sep:"zu",pp:"zugenommen",ps:"nahm",ds:"nimm",
+ note:"Opposite: abnehmen = decrease."},
+{inf:"erinnern",en:"to remember",lvl:"B1",type:"regular",pp:"erinnert",refl:1,
+ note:"sich erinnern an + Akk: Ich erinnere mich an dich."},
+{inf:"freuen",en:"to be glad / look forward",lvl:"B1",type:"regular",pp:"gefreut",refl:1,
+ note:"sich freuen auf (future) / über (present): Ich freue mich auf Freitag."},
+{inf:"interessieren",en:"to be interested",lvl:"B1",type:"regular",pp:"interessiert",refl:1,
+ note:"sich interessieren für + Akk. -ieren → no ge-."},
+/* ---------- Level B2 ---------- */
+{inf:"bedeuten",en:"to mean",lvl:"B2",type:"regular",pp:"bedeutet",p3:1,
+ note:"Was bedeutet das?"},
+{inf:"beeinflussen",en:"to influence",lvl:"B2",type:"regular",pp:"beeinflusst",
+ note:"du beeinflusst (ss-stem)."},
+{inf:"behaupten",en:"to claim",lvl:"B2",type:"regular",pp:"behauptet",
+ note:"behaupten, dass… — useful for argumentation."},
+{inf:"berücksichtigen",en:"to take into account",lvl:"B2",type:"regular",pp:"berücksichtigt",
+ note:"Classic exam verb: alle Faktoren berücksichtigen."},
+{inf:"beschäftigen",en:"to occupy / deal with",lvl:"B2",type:"regular",pp:"beschäftigt",refl:1,
+ note:"sich beschäftigen mit + Dat = to deal with / work on."},
+{inf:"beschließen",en:"to decide / resolve",lvl:"B2",type:"strong",pp:"beschlossen",ps:"beschloss",
+ note:"Like schließen: beschloss, beschlossen."},
+{inf:"beschreiben",en:"to describe",lvl:"B2",type:"strong",pp:"beschrieben",ps:"beschrieb",
+ note:"Like schreiben, no ge-."},
+{inf:"besitzen",en:"to own",lvl:"B2",type:"strong",pp:"besessen",ps:"besaß",
+ note:"Like sitzen: besaß, besessen."},
+{inf:"bestehen",en:"to pass / consist / insist",lvl:"B2",type:"strong",pp:"bestanden",ps:"bestand",
+ note:"bestehen aus = consist of; bestehen auf = insist on; eine Prüfung bestehen = pass."},
+{inf:"bestimmen",en:"to determine",lvl:"B2",type:"regular",pp:"bestimmt"},
+{inf:"betonen",en:"to emphasize",lvl:"B2",type:"regular",pp:"betont",
+ note:"Ich möchte betonen, dass… — presentation gold."},
+{inf:"betreffen",en:"to concern / affect",lvl:"B2",type:"strong",pp:"betroffen",ps:"betraf",ds:"betriff",p3:1,
+ note:"Was mich betrifft… = as far as I'm concerned."},
+{inf:"beweisen",en:"to prove",lvl:"B2",type:"strong",pp:"bewiesen",ps:"bewies",
+ note:"ei – ie – ie, like schreiben family."},
+{inf:"bewerben",en:"to apply (job)",lvl:"B2",type:"strong",pp:"beworben",ps:"bewarb",ds:"bewirb",refl:1,
+ note:"sich bewerben um/auf + Akk: Ich bewerbe mich um die Stelle."},
+{inf:"beitragen",en:"to contribute",lvl:"B2",type:"separable",sep:"bei",pp:"beigetragen",ps:"trug",ds:"träg",
+ note:"beitragen zu + Dat: zur Nachhaltigkeit beitragen."},
+{inf:"darstellen",en:"to represent / depict",lvl:"B2",type:"separable",sep:"dar",pp:"dargestellt",
+ note:"Die Grafik stellt die Entwicklung dar."},
+{inf:"durchführen",en:"to carry out / conduct",lvl:"B2",type:"separable",sep:"durch",pp:"durchgeführt",
+ note:"eine Analyse durchführen = conduct an analysis."},
+{inf:"einschätzen",en:"to assess / estimate",lvl:"B2",type:"separable",sep:"ein",pp:"eingeschätzt",
+ note:"Wie schätzen Sie die Lage ein?"},
+{inf:"entsprechen",en:"to correspond to",lvl:"B2",type:"strong",pp:"entsprochen",ps:"entsprach",ds:"entsprich",
+ note:"Dative: Das entspricht den Erwartungen."},
+{inf:"entstehen",en:"to arise / emerge",lvl:"B2",type:"strong",aux:"sein",pp:"entstanden",ps:"entstand",p3:1,
+ note:"Dadurch entstehen Kosten. Change of state → sein."},
+{inf:"erhalten",en:"to receive / preserve",lvl:"B2",type:"strong",pp:"erhalten",ps:"erhielt",ds:"erhält",
+ note:"Formal version of bekommen. Like halten."},
+{inf:"ermöglichen",en:"to enable / make possible",lvl:"B2",type:"regular",pp:"ermöglicht",
+ note:"Das ermöglicht es uns, … zu …"},
+{inf:"erwarten",en:"to expect",lvl:"B2",type:"regular",pp:"erwartet"},
+{inf:"erweitern",en:"to expand / extend",lvl:"B2",type:"regular",pp:"erweitert",
+ note:"den Wortschatz erweitern = expand vocabulary."},
+{inf:"fordern",en:"to demand",lvl:"B2",type:"regular",pp:"gefordert",
+ note:"fordern = demand; fördern = promote. One umlaut apart!"},
+{inf:"fördern",en:"to promote / support",lvl:"B2",type:"regular",pp:"gefördert",
+ note:"Projekte fördern = fund/support projects."},
+{inf:"gelingen",en:"to succeed",lvl:"B2",type:"strong",aux:"sein",pp:"gelungen",ps:"gelang",p3:1,
+ note:"Dative + es: Es gelingt mir = I succeed. i – a – u + sein."},
+{inf:"gelten",en:"to be valid / apply",lvl:"B2",type:"strong",pp:"gegolten",ps:"galt",ds:"gilt",
+ note:"e → i: gilt. gelten als = be considered as."},
+{inf:"genießen",en:"to enjoy",lvl:"B2",type:"strong",pp:"genossen",ps:"genoss",
+ note:"ie – o – o: genoss, genossen. du genießt."},
+{inf:"leiden",en:"to suffer",lvl:"B2",type:"strong",pp:"gelitten",ps:"litt",
+ note:"leiden an (illness) / unter (situation) + Dat."},
+{inf:"leisten",en:"to achieve / afford",lvl:"B2",type:"regular",pp:"geleistet",
+ note:"sich (Dat) etwas leisten = to afford something."},
+{inf:"überzeugen",en:"to convince",lvl:"B2",type:"regular",pp:"überzeugt",
+ note:"über- here inseparable: ich überzeuge, überzeugt."},
+{inf:"unterscheiden",en:"to distinguish",lvl:"B2",type:"strong",pp:"unterschieden",ps:"unterschied",
+ note:"sich unterscheiden von = differ from."},
+{inf:"unterstützen",en:"to support",lvl:"B2",type:"regular",pp:"unterstützt",
+ note:"unter- inseparable here: du unterstützt."},
+{inf:"vermuten",en:"to suspect / presume",lvl:"B2",type:"regular",pp:"vermutet",
+ note:"Ich vermute, dass… — hedging like a pro."},
+{inf:"vertreten",en:"to represent",lvl:"B2",type:"strong",pp:"vertreten",ps:"vertrat",ds:"vertritt",
+ note:"e → i: er vertritt. eine Meinung vertreten = hold an opinion."},
+{inf:"verzichten",en:"to do without / forgo",lvl:"B2",type:"regular",pp:"verzichtet",
+ note:"verzichten auf + Akk: auf Plastik verzichten."},
+{inf:"zustimmen",en:"to agree",lvl:"B2",type:"separable",sep:"zu",pp:"zugestimmt",
+ note:"Dative: Ich stimme dir zu."},
+{inf:"abhängen",en:"to depend",lvl:"B2",type:"separable",sep:"ab",pp:"abgehangen",ps:"hing",p3:1,
+ note:"abhängen von + Dat: Es hängt davon ab."},
+{inf:"annehmen",en:"to assume / accept",lvl:"B2",type:"separable",sep:"an",pp:"angenommen",ps:"nahm",ds:"nimm",
+ note:"Ich nehme an, dass… = I assume that…"},
+{inf:"ausdrücken",en:"to express",lvl:"B2",type:"separable",sep:"aus",pp:"ausgedrückt",
+ note:"anders ausgedrückt = in other words."},
+{inf:"feststellen",en:"to determine / notice",lvl:"B2",type:"separable",sep:"fest",pp:"festgestellt",
+ note:"Wir haben festgestellt, dass… — report language."},
+{inf:"voraussetzen",en:"to presuppose / require",lvl:"B2",type:"separable",sep:"voraus",pp:"vorausgesetzt",
+ note:"vorausgesetzt, dass… = provided that…"},
+{inf:"vorstellen",en:"to introduce / imagine",lvl:"B2",type:"separable",sep:"vor",pp:"vorgestellt",
+ note:"sich (Dat) etwas vorstellen = imagine; sich vorstellen = introduce oneself."},
+/* ---------- Level C1 ---------- */
+{inf:"anstreben",en:"to strive for / aim at",lvl:"C1",type:"separable",sep:"an",pp:"angestrebt",
+ note:"ein Ziel anstreben — formal goal language."},
+{inf:"aufweisen",en:"to show / exhibit",lvl:"C1",type:"separable",sep:"auf",pp:"aufgewiesen",ps:"wies",
+ note:"Die Daten weisen einen Trend auf — academic writing."},
+{inf:"ausschließen",en:"to rule out / exclude",lvl:"C1",type:"separable",sep:"aus",pp:"ausgeschlossen",ps:"schloss",
+ note:"Das ist ausgeschlossen = out of the question."},
+{inf:"begreifen",en:"to grasp / comprehend",lvl:"C1",type:"strong",pp:"begriffen",ps:"begriff",
+ note:"ei – i – i, like greifen."},
+{inf:"beruhen",en:"to be based on",lvl:"C1",type:"regular",pp:"beruht",p3:1,
+ note:"beruhen auf + Dat: Das beruht auf Fakten."},
+{inf:"bewältigen",en:"to cope with / master",lvl:"C1",type:"regular",pp:"bewältigt",
+ note:"Herausforderungen bewältigen."},
+{inf:"ergeben",en:"to result in / yield",lvl:"C1",type:"strong",pp:"ergeben",ps:"ergab",ds:"ergib",
+ note:"Die Studie ergab, dass… sich ergeben aus = result from."},
+{inf:"erläutern",en:"to elaborate / explain",lvl:"C1",type:"regular",pp:"erläutert",
+ note:"Formal erklären: Lassen Sie mich das erläutern."},
+{inf:"gewährleisten",en:"to guarantee / ensure",lvl:"C1",type:"regular",pp:"gewährleistet",
+ note:"Starts with ge- → Partizip unchanged: gewährleistet."},
+{inf:"hervorheben",en:"to highlight / emphasize",lvl:"C1",type:"separable",sep:"hervor",pp:"hervorgehoben",ps:"hob",
+ note:"e – o – o: hob hervor, hervorgehoben."},
+{inf:"nachvollziehen",en:"to comprehend / relate to",lvl:"C1",type:"separable",sep:"nach",pp:"nachvollzogen",ps:"vollzog",
+ note:"Ich kann das nachvollziehen = I can see why."},
+{inf:"veranlassen",en:"to prompt / cause",lvl:"C1",type:"regular",pp:"veranlasst",
+ note:"Weak verb despite lassen-look: veranlasste, veranlasst."},
+{inf:"verdeutlichen",en:"to make clear / illustrate",lvl:"C1",type:"regular",pp:"verdeutlicht",
+ note:"ein Beispiel verdeutlicht das…"},
+{inf:"vernachlässigen",en:"to neglect",lvl:"C1",type:"regular",pp:"vernachlässigt"},
+{inf:"widersprechen",en:"to contradict",lvl:"C1",type:"strong",pp:"widersprochen",ps:"widersprach",ds:"widersprich",
+ note:"Inseparable wider- + dative: Ich widerspreche dir."},
+{inf:"wahrnehmen",en:"to perceive",lvl:"C1",type:"separable",sep:"wahr",pp:"wahrgenommen",ps:"nahm",ds:"nimm",
+ note:"Chancen wahrnehmen = seize opportunities."},
+{inf:"einsetzen",en:"to deploy / use / advocate",lvl:"C1",type:"separable",sep:"ein",pp:"eingesetzt",
+ note:"sich einsetzen für = advocate for."},
+{inf:"umsetzen",en:"to implement",lvl:"C1",type:"separable",sep:"um",pp:"umgesetzt",
+ note:"eine Strategie umsetzen — consulting essential."},
+{inf:"auseinandersetzen",en:"to engage with / examine",lvl:"C1",type:"separable",sep:"auseinander",pp:"auseinandergesetzt",refl:1,
+ note:"sich auseinandersetzen mit + Dat — the C1 exam favorite."},
+{inf:"berichten",en:"to report",lvl:"C1",type:"regular",pp:"berichtet",
+ note:"berichten über + Akk / von + Dat."},
+];
+
+const VERBS = SPECS.map(expand);
+
+
+
+
+/* ======================= CONFIG ======================= */
+const TENSES = ["Präsens","Präteritum","Perfekt"];
+const BOX_INTERVALS = [0, 0, 1, 3, 7, 14];
+const DUE_PER_SESSION = 25;
+const NEW_PER_SESSION = 12;
+const PLAN_DAYS = 7;
+const LEVELS = ["A1","A2","B1","B2","C1"];
+const TYPES = {
+  aux:{label:"Hilfsverb",color:"var(--teal)"},
+  modal:{label:"Modalverb",color:"var(--red)"},
+  strong:{label:"Stark",color:"var(--orange)"},
+  mixed:{label:"Gemischt",color:"var(--purple)"},
+  regular:{label:"Regelmäßig",color:"var(--green)"},
+  separable:{label:"Trennbar",color:"var(--blue)"}
+};
+const LEGACY = ["sein","haben","werden","können","müssen","wollen","sollen","dürfen","mögen","gehen","kommen","geben","nehmen","sehen","sprechen","essen","lesen","helfen","fahren","schlafen","laufen","finden","trinken","schreiben","wissen","denken","bringen","machen","sagen","arbeiten","spielen","kaufen","wohnen","lernen","aufstehen","anfangen","anrufen","einkaufen"];
+
+/* ---- assign unlock days: legacy = day 1; rest spread A2→C1 over days 1–7 ---- */
+(function assignDays(){
+  const legacySet = new Set(LEGACY);
+  const rest = VERBS.filter(v=>!legacySet.has(v.inf));
+  rest.sort((a,b)=>LEVELS.indexOf(a.lvl)-LEVELS.indexOf(b.lvl));
+  const per = Math.ceil(rest.length/PLAN_DAYS);
+  rest.forEach((v,i)=>{ v.day = Math.min(PLAN_DAYS, Math.floor(i/per)+1); });
+  VERBS.forEach(v=>{ if(legacySet.has(v.inf)) v.day = 1; });
+})();
+const VIDX = {}; VERBS.forEach((v,i)=>VIDX[v.inf]=i);
+
+/* ============== ABLAUT FAMILIES (memory clusters) ============== */
+const FAMILIES = (function(){
+  const lastV = w => {
+    const m = w.toLowerCase().match(/aa|ee|oo|ie|ei|ai|au|eu|äu|[aeiouäöü]/g);
+    return m ? m[m.length-1] : null;
+  };
+  const map = {};
+  VERBS.forEach(v=>{
+    if(!v.stamm || v.type==="modal") return;
+    const stem = (v.sep ? v.inf.slice(v.sep.length) : v.inf).replace(/e?n$/,"");
+    const praetW = v.stamm[1].split(" ")[0].replace(/e$/,"");
+    let ppW = v.stamm[2];
+    if(/^ge/.test(ppW)) ppW = ppW.slice(2);
+    ppW = ppW.replace(/e?n$/,"").replace(/t$/,"");
+    const a = lastV(stem), b = lastV(praetW), c = lastV(ppW);
+    if(!a||!b||!c) return;
+    v.ablaut = a+"–"+b+"–"+c;
+    (map[v.ablaut] = map[v.ablaut]||[]).push(v.inf);
+  });
+  return map;
+})();
+function familyHtml(v){
+  if(!v.ablaut) return "";
+  const others = (FAMILIES[v.ablaut]||[]).filter(i=>i!==v.inf);
+  if(!others.length) return "";
+  return "<div class='vnote fam'>🧠 <b>Ablaut-Familie "+esc(v.ablaut)+"</b> — gleiche Vokalreise wie: "+
+    others.slice(0,6).map(esc).join(", ")+(others.length>6?" …":"")+
+    ". Eine merken = alle merken.</div>";
+}
+
+/* ======================= STATE ======================= */
+let state = { cards:{}, plan:null, history:{answered:0, correct:0, lastDay:null, streak:0} };
+let storageOK = false;
+function today(){ return Math.floor(Date.now()/86400000); }
+function cardKey(inf, ti){ return inf+":"+ti; }
+function ensureCards(){
+  VERBS.forEach(v=>TENSES.forEach((t,ti)=>{
+    const k = cardKey(v.inf,ti);
+    if(!state.cards[k]) state.cards[k] = {box:0, due:0};
+  }));
+}
+function migrate(){
+  const moved = {};
+  let changed = false;
+  Object.entries(state.cards).forEach(([k,c])=>{
+    const m = k.match(/^(\d+):(\d)$/);
+    if(m){
+      const inf = LEGACY[Number(m[1])];
+      if(inf) moved[cardKey(inf, Number(m[2]))] = c;
+      changed = true;
+    } else moved[k] = c;
+  });
+  if(changed) state.cards = moved;
+  if(!state.plan){ state.plan = {start: today()}; changed = true; }
+  if(!state.history) state.history = {answered:0, correct:0, lastDay:null, streak:0};
+  return changed;
+}
+const STORE_KEY = "verblinie-state";
+/* Storage adapter: Claude artifact storage when available, otherwise the
+   browser's localStorage — so the app keeps progress when run locally too. */
+const storageAPI = (function(){
+  try{
+    if(typeof window!=="undefined" && window.storage && window.storage.get) return {
+      mode:"claude",
+      async get(){ try{ const r = await window.storage.get(STORE_KEY); return (r && r.value) || null; }catch(e){ return null; } },
+      async set(v){ try{ await window.storage.set(STORE_KEY, v); }catch(e){} }
+    };
+  }catch(e){}
+  try{
+    localStorage.setItem("__vl_probe","1"); localStorage.removeItem("__vl_probe");
+    return {
+      mode:"local",
+      async get(){ return localStorage.getItem(STORE_KEY); },
+      async set(v){ localStorage.setItem(STORE_KEY, v); }
+    };
+  }catch(e){}
+  return null;
+})();
+async function loadState(){
+  if(storageAPI){
+    storageOK = true;
+    try{
+      const v = await storageAPI.get();
+      if(v) state = JSON.parse(v);
+    }catch(e){}
+  }
+  const changed = migrate();
+  ensureCards();
+  if(changed) saveState();
+}
+async function saveState(){
+  if(!storageOK) return;
+  try{ await storageAPI.set(JSON.stringify(state)); }catch(e){}
+}
+function bumpStreak(){
+  const t = today();
+  if(state.history.lastDay === t) return;
+  state.history.streak = (state.history.lastDay === t-1) ? (state.history.streak||0)+1 : 1;
+  state.history.lastDay = t;
+}
+function planDay(){ return Math.max(1, today() - state.plan.start + 1); }
+function planDayCapped(){ return Math.min(PLAN_DAYS, planDay()); }
+
+/* ======================= QUIZ LOGIC ======================= */
+function expectedAnswer(verb, ti, p){
+  if(ti===0) return verb.pres[p];
+  if(ti===1) return verb.praet[p];
+  let a = AUX_PRES[verb.aux][p];
+  if(verb.refl) a += " " + REFL[p];
+  return a + " " + verb.part;
+}
+function norm(s){
+  return s.toLowerCase().trim().replace(/\s+/g," ")
+    .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
+}
+function quizPerson(verb){
+  if(verb.p3){ return Math.random()<0.6 ? 2 : 5; }
+  return Math.floor(Math.random()*6);
+}
+
+/* ======================= HIGHLIGHTING ======================= */
+const ENDINGS = [["est","e"],["est","st"],["et","t"],["en","n"],["et","t"],["en","n"]];
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function highlightForm(form, p, verb, ti){
+  if(ti===2){
+    let a = AUX_PRES[verb.aux][p];
+    if(verb.refl) a += " " + REFL[p];
+    return esc(a)+" <span class='stemch'>"+esc(verb.part)+"</span>";
+  }
+  let main = form, suffix = "";
+  const sp = form.indexOf(" ");
+  if(sp>-1){ main = form.slice(0,sp); suffix = " <span class='end'>"+esc(form.slice(sp+1))+"</span>"; }
+  let end = "";
+  for(const cand of ENDINGS[p]){
+    if(main.endsWith(cand) && main.length>cand.length){ end = cand; break; }
+  }
+  const stem = end ? main.slice(0, main.length-end.length) : main;
+  const root = verb.sep ? verb.inf.slice(verb.sep.length) : verb.inf;
+  const infStem = root.replace(/e?n$/,"");
+  const contained = infStem.indexOf(stem)>-1 || stem.indexOf(infStem)>-1;
+  const stemHtml = (!contained && verb.type!=="regular")
+      ? "<span class='stemch'>"+esc(stem)+"</span>" : esc(stem);
+  return stemHtml + (end?"<span class='end'>"+esc(end)+"</span>":"") + suffix;
+}
+function tableHtml(verb, ti){
+  let rows="";
+  for(let p=0;p<6;p++){
+    rows += "<tr><td class='pn'>"+PERSONS[p]+"</td><td class='form'>"+highlightForm(expectedAnswer(verb,ti,p),p,verb,ti)+"</td></tr>";
+  }
+  return "<table>"+rows+"</table>";
+}
+function stammHtml(verb){
+  if(!verb.stamm) return "";
+  return "<div class='pattern-strip'><small>Stammformen</small><span>"+
+    esc(verb.stamm[0])+" · "+esc(verb.stamm[1])+" · "+esc(verb.stamm[2])+"</span></div>";
+}
+
+/* ======================= TABS ======================= */
+function showTab(name){
+  ["line","practice","browse"].forEach(t=>{
+    document.getElementById("view-"+t).style.display = (t===name)?"":"none";
+    document.getElementById("tab-"+t).classList.toggle("active", t===name);
+  });
+  if(name==="line") renderLine();
+  if(name==="browse") renderBrowse();
+  if(name==="practice" && !session) renderPracticeIdle();
+}
+
+/* ======================= DASHBOARD ======================= */
+function boxCounts(){
+  const counts=[0,0,0,0,0,0];
+  Object.values(state.cards).forEach(c=>counts[c.box]++);
+  return counts;
+}
+function dueCards(){
+  const t = today();
+  return Object.entries(state.cards).filter(([k,c])=>c.box>0 && c.due<=t).map(([k])=>k);
+}
+function unlockedNewCards(){
+  const d = planDayCapped();
+  const dd = planDay();
+  const lim = dd>=PLAN_DAYS ? PLAN_DAYS : d;
+  return Object.entries(state.cards)
+    .filter(([k,c])=>{
+      if(c.box!==0) return false;
+      const inf = k.slice(0, k.lastIndexOf(":"));
+      return VERBS[VIDX[inf]].day <= lim;
+    }).map(([k])=>k);
+}
+function learnedCards(){
+  return Object.entries(state.cards).filter(([k,c])=>c.box>0).map(([k])=>k);
+}
+function dayStats(){
+  /* per plan day: total verbs, introduced verbs (all 3 cards box>0) */
+  const out = [];
+  for(let d=1; d<=PLAN_DAYS; d++){
+    const vs = VERBS.filter(v=>v.day===d);
+    let done = 0;
+    vs.forEach(v=>{
+      const allIn = TENSES.every((_,ti)=>state.cards[cardKey(v.inf,ti)].box>0);
+      if(allIn) done++;
+    });
+    out.push({d, total:vs.length, done});
+  }
+  return out;
+}
+function lvlStats(){
+  return LEVELS.map(L=>{
+    let sum=0, n=0, mastered=0;
+    VERBS.forEach(v=>{
+      if(v.lvl!==L) return;
+      TENSES.forEach((_,ti)=>{
+        const b = state.cards[cardKey(v.inf,ti)].box;
+        sum += b; n++; if(b===5) mastered++;
+      });
+    });
+    return {L, pct: n? Math.round(100*sum/(n*5)) : 0, mastered, n};
+  });
+}
+function renderLine(){
+  const counts = boxCounts();
+  const due = dueCards().length;
+  const newAvail = unlockedNewCards().length;
+  const learned = learnedCards().length;
+  const acc = state.history.answered ? Math.round(100*state.history.correct/state.history.answered) : 0;
+  const names=["Depot","Station 1","Station 2","Station 3","Station 4","Endstation"];
+  const ints=["wartet","täglich","alle 1 Tag","alle 3 Tage","alle 7 Tage","alle 14 Tage"];
+  let stations="";
+  for(let b=0;b<6;b++){
+    const cls = b===0?"depot":(b===5?"final":"");
+    stations += "<div class='station "+cls+"'><div class='dot'>"+counts[b]+"</div>"+
+      "<div><div class='st-name'>"+names[b]+"</div><div class='st-int'>"+ints[b]+"</div></div></div>";
+  }
+  const pd = planDay();
+  const ds = dayStats();
+  let dayChips="";
+  ds.forEach(x=>{
+    const cls = x.d===Math.min(pd,PLAN_DAYS) && pd<=PLAN_DAYS ? "today" : (x.d<pd ? "" : (x.d>pd?"locked":""));
+    const done = x.done>=x.total && x.total>0;
+    dayChips += "<div class='day "+cls+(done?" done":"")+"'>"+
+      "<div class='d-num'>Tag "+x.d+"</div>"+
+      "<div class='d-count'>"+x.done+"/"+x.total+"</div>"+
+      "<div class='d-state'>"+(x.d>pd?"🔒":done?"✓ gelernt":"Verben")+"</div></div>";
+  });
+  const planLabel = pd<=PLAN_DAYS
+    ? "Tag "+pd+" von "+PLAN_DAYS
+    : "Plan abgeschlossen — jetzt zählt die Wiederholung";
+  let lvlBars="";
+  lvlStats().forEach(s=>{
+    lvlBars += "<div class='lvlbar'><span class='tag'>"+s.L+"</span>"+
+      "<div class='bar'><i style='width:"+s.pct+"%'></i></div>"+
+      "<span class='num'>"+s.pct+"% · "+s.mastered+"/"+s.n+" 🏁</span></div>";
+  });
+  document.getElementById("view-line").innerHTML =
+    "<div class='dash-top'>"+
+      "<div class='due-pill'>Fällig: <b>"+due+"</b>&nbsp;·&nbsp;Neu heute: <b>"+newAvail+"</b></div>"+
+      "<div style='display:flex;gap:8px'>"+
+        "<button class='btn ghost' onclick='startReviewAll()' "+(learned===0?"disabled":"")+">↻ Alles wiederholen</button>"+
+        "<button class='btn' onclick='startSession()' "+((due+newAvail)===0?"disabled":"")+">Üben starten →</button>"+
+      "</div>"+
+    "</div>"+
+    "<div class='plan'><div class='plan-head'><b>7-Tage-Plan · Ziel B2–C1</b><span>"+planLabel+" · "+VERBS.length+" Verben · "+(VERBS.length*3)+" Karten</span></div>"+
+      "<div class='days'>"+dayChips+"</div></div>"+
+    "<h2>Die Linie</h2>"+
+    "<div class='linemap'><div class='track'>"+stations+"</div></div>"+
+    "<h2>Niveau-Fortschritt</h2>"+
+    "<div class='plan'><div class='lvlbars'>"+lvlBars+"</div></div>"+
+    "<div class='statrow'>"+
+      "<div class='stat'><b>"+(state.history.streak||0)+"</b><span>Tage-Streak</span></div>"+
+      "<div class='stat'><b>"+acc+"%</b><span>Trefferquote</span></div>"+
+      "<div class='stat'><b>"+state.history.answered+"</b><span>Antworten</span></div>"+
+    "</div>"+
+    "<h2>So funktioniert es</h2>"+
+    "<div class='howto'>Every card is one <b>verb × tense</b>, riding the line:"+
+      "<ol>"+
+      "<li><b>Each plan day unlocks a new batch</b> (A2 → B1 → B2 → C1). Do as many short sessions per day as you need to empty \"Neu heute\".</li>"+
+      "<li><b>Correct</b> → one station forward, longer wait (1 → 3 → 7 → 14 days). <b>Wrong</b> → back to Station 1, repeated this session. This is the \"rewind\" — old verbs automatically resurface exactly when you're about to forget them.</li>"+
+      "<li><b>↻ Alles wiederholen</b> forces a review of already-learned cards anytime, even when nothing is due — good before a tandem meetup or an interview auf Deutsch.</li>"+
+      "</ol>"+
+      (storageOK?"":"<p style='margin-top:10px;color:var(--bad)'>⚠ Kein Speicher verfügbar — Fortschritt geht beim Schließen verloren. Öffne die Datei direkt im Browser (Chrome/Firefox/Edge), dann wird lokal gespeichert.</p>")+
+    "</div>";
+}
+
+/* ======================= SESSIONS ======================= */
+let session = null;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } }
+
+function startSession(){
+  const due = dueCards(); shuffle(due);
+  const fresh = unlockedNewCards();
+  fresh.sort((a,b)=>{
+    const [ia,ta]=splitKey(a), [ib,tb]=splitKey(b);
+    return (VIDX[ia]-VIDX[ib]) || (ta-tb);
+  });
+  const queue = due.slice(0, DUE_PER_SESSION).concat(fresh.slice(0, NEW_PER_SESSION));
+  if(!queue.length) return;
+  session = { queue, correct:0, idx:0, wrongRetry:[], phase:"ask", review:false };
+  showTab("practice"); nextCard();
+}
+function startReviewAll(){
+  const all = learnedCards(); shuffle(all);
+  const queue = all.slice(0, 30);
+  if(!queue.length) return;
+  session = { queue, correct:0, idx:0, wrongRetry:[], phase:"ask", review:true };
+  showTab("practice"); nextCard();
+}
+function splitKey(k){
+  const i = k.lastIndexOf(":");
+  return [k.slice(0,i), Number(k.slice(i+1))];
+}
+function currentCard(){
+  const k = session.queue[session.idx];
+  const [inf,ti] = splitKey(k);
+  return { key:k, verb:VERBS[VIDX[inf]], tenseIdx:ti, meta:state.cards[k] };
+}
+function nextCard(){
+  if(!session) return;
+  if(session.idx >= session.queue.length){
+    if(session.wrongRetry.length){
+      session.queue = session.queue.concat(session.wrongRetry);
+      session.wrongRetry = [];
+    } else { renderSessionDone(); return; }
+  }
+  const c = currentCard();
+  if(c.meta.box===0) renderIntro(c); else renderAsk(c);
+}
+function sessionHeader(){
+  const total = session.queue.length + session.wrongRetry.length;
+  const pct = Math.min(100, Math.round(100*session.idx/Math.max(total,1)));
+  return "<div class='session-meta'><span>"+(session.review?"Wiederholung · ":"")+"Karte "+(session.idx+1)+" / "+total+"</span><span>"+session.correct+" richtig</span></div>"+
+         "<div class='progressbar'><i style='width:"+pct+"%'></i></div>";
+}
+function typeBadge(v){
+  const t = TYPES[v.type];
+  return "<span class='badge' style='background:"+t.color+"'>"+t.label+"</span> <span class='lvl-badge'>"+v.lvl+"</span>";
+}
+function renderIntro(c){
+  const v=c.verb;
+  document.getElementById("view-practice").innerHTML =
+    sessionHeader()+
+    "<div class='card'>"+
+      "<div class='card-top'>"+typeBadge(v)+
+        "<span class='tense-badge'>"+TENSES[c.tenseIdx]+"</span>"+
+        "<span class='box-tag'>Neu</span></div>"+
+      "<div class='prompt-verb'>"+esc(v.disp)+"</div>"+
+      "<div class='prompt-en'>"+esc(v.en)+"</div>"+
+      "<div class='reveal'>"+tableHtml(v,c.tenseIdx)+stammHtml(v)+
+        (v.note?"<div class='vnote'>💡 "+esc(v.note)+"</div>":"")+familyHtml(v)+
+      "</div>"+
+      "<div class='legend'><i class='end'>gelb</i> = Endung / Präfix &nbsp; <i class='stemch'>orange</i> = Stammänderung</div>"+
+      "<div style='text-align:center;margin-top:18px'><button class='btn' id='introBtn' onclick='introDone()'>Verstanden — abfragen →</button></div>"+
+    "</div>";
+  document.getElementById("introBtn").focus();
+}
+function introDone(){ renderAsk(currentCard()); }
+
+let currentPerson = 0;
+function renderAsk(c){
+  const v=c.verb;
+  currentPerson = quizPerson(v);
+  const boxLabel = c.meta.box===0 ? "Neu" : (c.meta.box===5?"Endstation":"Station "+c.meta.box);
+  document.getElementById("view-practice").innerHTML =
+    sessionHeader()+
+    "<div class='card'>"+
+      "<div class='card-top'>"+typeBadge(v)+
+        "<span class='tense-badge'>"+TENSES[c.tenseIdx]+"</span>"+
+        "<span class='box-tag'>"+boxLabel+"</span></div>"+
+      "<div class='prompt-verb'>"+esc(v.disp)+"</div>"+
+      "<div class='prompt-en'>"+esc(v.en)+"</div>"+
+      "<div class='prompt-person'><em>"+PERSONS[currentPerson]+"</em> ____"+
+        (c.tenseIdx===2?" <span style='font-size:13px;color:var(--muted)'>("+v.aux+" + Partizip"+(v.refl?" + Reflexivpronomen":"")+")</span>":
+         (v.refl?" <span style='font-size:13px;color:var(--muted)'>(mit Reflexivpronomen)</span>":""))+"</div>"+
+      "<div class='answer-row'>"+
+        "<input type='text' id='answer' autocomplete='off' autocapitalize='off' spellcheck='false' placeholder='Antwort tippen…'>"+
+        "<button class='btn' onclick='checkAnswer()'>Prüfen</button>"+
+      "</div>"+
+      "<div class='umlauts'>"+
+        ["ä","ö","ü","ß"].map(ch=>"<button onclick=\"insertChar('"+ch+"')\">"+ch+"</button>").join("")+
+      "</div>"+
+      "<div class='feedback' id='feedback'></div>"+
+      "<div id='reveal-slot'></div>"+
+    "</div>";
+  const inp = document.getElementById("answer");
+  inp.focus();
+  inp.addEventListener("keydown", e=>{ if(e.key==="Enter") checkAnswer(); });
+}
+function insertChar(ch){
+  const inp = document.getElementById("answer");
+  if(!inp) return;
+  const s = inp.selectionStart||inp.value.length;
+  inp.value = inp.value.slice(0,s)+ch+inp.value.slice(inp.selectionEnd||s);
+  inp.focus(); inp.setSelectionRange(s+1,s+1);
+}
+function checkAnswer(){
+  if(!session) return;
+  if(session.phase==="review"){ continueSession(); return; }
+  const c = currentCard();
+  const inp = document.getElementById("answer");
+  const expected = expectedAnswer(c.verb, c.tenseIdx, currentPerson);
+  const ok = norm(inp.value) === norm(expected) && inp.value.trim()!=="";
+  session.phase = "review";
+  inp.disabled = true;
+  inp.classList.add(ok?"right":"wrong");
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback "+(ok?"ok":"bad");
+  fb.innerHTML = ok ? "✓ Richtig!" : "✗ Richtig wäre: <b>"+esc(expected)+"</b>";
+
+  bumpStreak();
+  state.history.answered++;
+  let moveNote;
+  if(ok){
+    state.history.correct++; session.correct++;
+    const from = c.meta.box===0?"Depot":"Station "+c.meta.box;
+    c.meta.box = c.meta.box===0 ? 1 : Math.min(5, c.meta.box+1);
+    c.meta.due = today() + BOX_INTERVALS[c.meta.box];
+    moveNote = from+" → "+(c.meta.box===5?"Endstation 🏁":"Station "+c.meta.box)+
+               " · wieder fällig in "+BOX_INTERVALS[c.meta.box]+" Tag(en)";
+  } else {
+    const from = c.meta.box===0?"Depot":"Station "+c.meta.box;
+    c.meta.box = 1; c.meta.due = today();
+    session.wrongRetry.push(c.key);
+    moveNote = from+" → zurück zu Station 1 · kommt gleich nochmal";
+  }
+  saveState();
+
+  document.getElementById("reveal-slot").innerHTML =
+    "<div class='reveal'>"+tableHtml(c.verb,c.tenseIdx)+stammHtml(c.verb)+
+    (c.verb.note?"<div class='vnote'>💡 "+esc(c.verb.note)+"</div>":"")+familyHtml(c.verb)+
+    "</div>"+
+    "<div class='move-note'>"+moveNote+"</div>"+
+    "<div style='text-align:center;margin-top:14px'><button class='btn' id='cont' onclick='continueSession()'>Weiter (Enter) →</button></div>";
+  document.getElementById("cont").focus();
+  document.addEventListener("keydown", enterToContinue);
+}
+function enterToContinue(e){
+  if(e.key==="Enter" && session && session.phase==="review"){
+    document.removeEventListener("keydown", enterToContinue);
+    continueSession();
+  }
+}
+function continueSession(){
+  document.removeEventListener("keydown", enterToContinue);
+  if(!session) return;
+  session.phase="ask";
+  session.idx++;
+  nextCard();
+}
+function renderSessionDone(){
+  const total = session.queue.length;
+  const pct = Math.round(100*session.correct/Math.max(total,1));
+  const due = dueCards().length, fresh = unlockedNewCards().length;
+  const more = due+fresh>0;
+  document.getElementById("view-practice").innerHTML =
+    "<div class='card done-card'>"+
+      "<div class='big'>"+(pct>=80?"🚇":"🛤️")+"</div>"+
+      "<h3>Session geschafft!</h3>"+
+      "<p>"+session.correct+" von "+total+" richtig ("+pct+"%).<br>"+
+      (more ? "Heute noch offen: "+due+" fällig, "+fresh+" neue Karten." : "Alles erledigt für heute — komm morgen wieder.")+"</p>"+
+      "<div style='margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap'>"+
+        "<button class='btn ghost' onclick=\"showTab('line')\">Zur Linie</button>"+
+        (more?"<button class='btn' onclick='startSession()'>Nächste Session →</button>":"")+
+      "</div>"+
+    "</div>";
+  session = null;
+}
+function renderPracticeIdle(){
+  const due = dueCards().length, fresh = unlockedNewCards().length;
+  document.getElementById("view-practice").innerHTML =
+    "<div class='card done-card'>"+
+      "<div class='big'>🎫</div>"+
+      "<h3>Bereit?</h3>"+
+      "<p>"+due+" Karten fällig · "+fresh+" neue freigeschaltet (Tag "+Math.min(planDay(),PLAN_DAYS)+")</p>"+
+      "<div style='margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap'>"+
+        "<button class='btn ghost' onclick='startReviewAll()'>↻ Alles wiederholen</button>"+
+        "<button class='btn' onclick='startSession()' "+((due+fresh)===0?"disabled":"")+">Üben starten →</button>"+
+      "</div>"+
+      ((due+fresh)===0?"<p style='margin-top:14px'>Nichts fällig. 🏁 Nutze „Alles wiederholen“, wenn du trotzdem trainieren willst.</p>":"")+
+    "</div>";
+}
+
+/* ======================= BROWSE ======================= */
+let typeFilters = new Set(Object.keys(TYPES));
+let lvlFilters = new Set(LEVELS);
+function renderBrowse(){
+  let tchips="";
+  Object.entries(TYPES).forEach(([k,t])=>{
+    tchips += "<button class='"+(typeFilters.has(k)?"on":"")+"' style='background:"+t.color+"' onclick=\"toggleType('"+k+"')\">"+t.label+"</button>";
+  });
+  let lchips="";
+  LEVELS.forEach(L=>{
+    lchips += "<button class='"+(lvlFilters.has(L)?"on":"")+"' onclick=\"toggleLvl('"+L+"')\">"+L+"</button>";
+  });
+  const pd = Math.min(planDay(), PLAN_DAYS);
+  let grid="";
+  VERBS.forEach((v,vi)=>{
+    if(!typeFilters.has(v.type) || !lvlFilters.has(v.lvl)) return;
+    const t=TYPES[v.type];
+    let sum=0; TENSES.forEach((_,ti)=>sum+=state.cards[cardKey(v.inf,ti)].box);
+    const m = Math.round(sum/3);
+    const stars = "●".repeat(m) + "○".repeat(5-m);
+    const locked = v.day > pd;
+    grid += "<div class='vcard"+(locked?" locked":"")+"' style='border-left-color:"+t.color+"' onclick='openDetail("+vi+")'>"+
+      (locked?"<span class='lock'>🔒 Tag "+v.day+"</span>":"<span class='lvl-corner'>"+v.lvl+"</span>")+
+      "<b>"+esc(v.disp)+"</b><span>"+esc(v.en)+"</span>"+
+      "<div class='mini' style='color:"+t.color+"'>"+t.label+" · "+stars+"</div></div>";
+  });
+  document.getElementById("view-browse").innerHTML =
+    "<div class='chips lvls'>"+lchips+"</div>"+
+    "<div class='chips'>"+tchips+"</div>"+
+    "<div class='vgrid'>"+(grid||"<div class='empty'>Keine Verben in dieser Auswahl.</div>")+"</div>";
+}
+function toggleType(k){
+  if(typeFilters.size===Object.keys(TYPES).length){ typeFilters = new Set([k]); }
+  else if(typeFilters.has(k) && typeFilters.size===1){ typeFilters = new Set(Object.keys(TYPES)); }
+  else if(typeFilters.has(k)){ typeFilters.delete(k); }
+  else typeFilters.add(k);
+  renderBrowse();
+}
+function toggleLvl(L){
+  if(lvlFilters.size===LEVELS.length){ lvlFilters = new Set([L]); }
+  else if(lvlFilters.has(L) && lvlFilters.size===1){ lvlFilters = new Set(LEVELS); }
+  else if(lvlFilters.has(L)){ lvlFilters.delete(L); }
+  else lvlFilters.add(L);
+  renderBrowse();
+}
+function openDetail(vi){
+  const v=VERBS[vi];
+  let cols="";
+  TENSES.forEach((tense,ti)=>{
+    cols += "<div><h4>"+tense+(ti===2?" ("+v.aux+")":"")+"</h4>"+tableHtml(v,ti)+"</div>";
+  });
+  document.getElementById("overlay-root").innerHTML =
+    "<div class='overlay' onclick='if(event.target===this)closeDetail()'>"+
+      "<div class='detail'>"+
+        "<div class='detail-head'><div><h3>"+esc(v.disp)+"</h3>"+
+          "<span style='color:var(--muted);font-size:14px'>"+esc(v.en)+"</span> "+typeBadge(v)+"</div>"+
+          "<button class='closex' onclick='closeDetail()'>×</button></div>"+
+        stammHtml(v)+
+        (v.note?"<div class='vnote'>💡 "+esc(v.note)+"</div>":"")+familyHtml(v)+
+        "<div class='tense-cols'>"+cols+"</div>"+
+        "<div class='legend'><i class='end'>gelb</i> = Endung / Präfix &nbsp; <i class='stemch'>orange</i> = Stammänderung / Partizip</div>"+
+      "</div></div>";
+}
+function closeDetail(){ document.getElementById("overlay-root").innerHTML=""; }
+
+/* ======================= INIT ======================= */
+(async function(){
+  await loadState();
+  renderLine();
+})();
+</script>
+</body>
+</html>
